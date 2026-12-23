@@ -1,0 +1,172 @@
+- !<Material/cbbf134e-4c13-4d4d-a81d-6acf0e4d1996>
+  PackagePath: ""
+  PassesInfo:
+    - !<own> cc70977a-6ddf-4b26-b409-b312b7372713
+- !<PassInfo/cc70977a-6ddf-4b26-b409-b312b7372713>
+  CachedProperties:
+    - Port_Depth_N004:
+        typeIdx: 1
+        value: 1.000000
+    - Port_FinalColor1_N004:
+        typeIdx: 5
+        value: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    - Port_FinalColor2_N004:
+        typeIdx: 5
+        value: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    - Port_FinalColor3_N004:
+        typeIdx: 5
+        value: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    - Port_FinalColor_N004:
+        typeIdx: 5
+        value: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    - Port_GSplatPointSize_N004:
+        typeIdx: 1
+        value: 0.000000
+    - Port_GSplatRotation_N004:
+        typeIdx: 5
+        value: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+    - Port_GSplatScale_N004:
+        typeIdx: 4
+        value: {x: 0.000000, y: 0.000000, z: 0.000000}
+    - Port_PrevWorldPosition_N004:
+        typeIdx: 4
+        value: {x: 0.000000, y: 0.000000, z: 0.000000}
+    - Port_RayDirection_N004:
+        typeIdx: 4
+        value: {x: 0.000000, y: 1.000000, z: 0.000000}
+    - Port_RayOrigin_N004:
+        typeIdx: 4
+        value: {x: 0.000000, y: 0.000000, z: 0.000000}
+    - Port_WorldNormal_N004:
+        typeIdx: 4
+        value: {x: 0.000000, y: 1.000000, z: 0.000000}
+    - Port_WorldPosition_N004:
+        typeIdx: 4
+        value: {x: 0.000000, y: 0.000000, z: 0.000000}
+    - Port_WorldTangent_N004:
+        typeIdx: 4
+        value: {x: 0.000000, y: 0.000000, z: 1.000000}
+  DepthWrite: false
+  DepthTest: true
+  DepthFunction: Always
+  ShadingRate: Rate1x1
+  TwoSided: true
+  ColorMask: {x: true, y: true, z: true, w: true}
+  CullMode: Back
+  PolygonOffset: {x: 0.000000, y: 0.000000}
+  FrustumCulling: Auto
+  FrustumCullPad: 0.000000
+  InstanceCount: 1
+  Defines:
+    []
+  BlendMode: PremultipliedAlphaAuto
+  Properties:
+    PreviewEnabled:
+      typeIdx: 0
+      value: 0
+    arrowBaseHalf:
+      typeIdx: 1
+      value: 1.000000
+    arrowDistance:
+      typeIdx: 1
+      value: 1.000000
+    arrowHeight:
+      typeIdx: 1
+      value: 1.000000
+    arrowRounding:
+      typeIdx: 1
+      value: 1.000000
+    baseAlpha:
+      typeIdx: 1
+      value: 1.000000
+    baseColor:
+      typeIdx: 5
+      value: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    basePointerCoreScaleMultiplier:
+      typeIdx: 1
+      value: 1.000000
+    baseStrokeScaleMultiplier:
+      typeIdx: 1
+      value: 1.000000
+    cursorRenderMode:
+      typeIdx: 1
+      value: 1.000000
+    cursorTexture:
+      typeIdx: 9
+      value:
+        id: 00000000-0000-0000-0000-000000000000
+        sampler:
+          filteringMode: Bilinear
+          wrapModeU: ClampToEdge
+          wrapModeV: ClampToEdge
+          wrapModeW: ClampToEdge
+          borderColor: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+          mipmaps: false
+        type: Texture2D
+    manipCoreRadius:
+      typeIdx: 1
+      value: 1.000000
+    manipMode:
+      typeIdx: 1
+      value: 0.000000
+    masterAlpha:
+      typeIdx: 1
+      value: 1.000000
+    materialPointerCoreRadius:
+      typeIdx: 1
+      value: 1.000000
+    materialStrokeThickness:
+      typeIdx: 1
+      value: 1.000000
+    materialTimerRadius:
+      typeIdx: 1
+      value: 1.000000
+    materialTimerThickness:
+      typeIdx: 1
+      value: 1.000000
+    nonInteractableProgress:
+      typeIdx: 1
+      value: 1.000000
+    pointerCoreScale:
+      typeIdx: 1
+      value: 1.000000
+    pressDistance:
+      typeIdx: 1
+      value: 1.000000
+    pressProgress:
+      typeIdx: 1
+      value: 1.000000
+    pressScale:
+      typeIdx: 1
+      value: 1.000000
+    showManipCore:
+      typeIdx: 1
+      value: 1.000000
+    strokeArcCenter:
+      typeIdx: 1
+      value: 1.000000
+    strokeArcExtent:
+      typeIdx: 1
+      value: 1.000000
+    strokeRadius:
+      typeIdx: 1
+      value: 1.000000
+    timerFillAmount:
+      typeIdx: 1
+      value: 1.000000
+    timerStartAngle:
+      typeIdx: 1
+      value: 1.000000
+    timerThicknessMult:
+      typeIdx: 1
+      value: 1.000000
+    unifyingAlpha:
+      typeIdx: 1
+      value: 1.000000
+    unifyingProgress:
+      typeIdx: 1
+      value: 1.000000
+    useTexture:
+      typeIdx: 1
+      value: 1.000000
+  Pass: !<reference> ea244685-f8da-44eb-84b0-b7fa35494449

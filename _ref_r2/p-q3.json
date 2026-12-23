@@ -1,0 +1,1 @@
+{"query":"{ sceneObject(id: \"c3cdc6ce-8ce8-4c12-9a0d-7ea9803cba04\") { id name children { id name components { type } children { id name components { type } } } } }"}

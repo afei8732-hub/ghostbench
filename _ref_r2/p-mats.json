@@ -1,0 +1,1 @@
+{"query":"{ allAssets(typeFilter: \"Material\", limit: 50) { id name type path } }"}

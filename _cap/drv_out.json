@@ -1,0 +1,9 @@
+{
+ "steps": {
+  "compileErr": "TypeError: fetch failed",
+  "logsErr": "TypeError: fetch failed",
+  "rootsErr": "TypeError: fetch failed",
+  "allErr": "TypeError: fetch failed",
+  "digestErr": "TypeError: fetch failed"
+ }
+}

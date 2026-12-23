@@ -1,0 +1,16 @@
+- !<AssetImportMetadata/aa769b41-7582-45c0-afc0-757a4267ed88>
+  ImportedAssetIds:
+    CustomCodeNodeAsset: !<reference> ac27e4ef-51b6-45b8-8aff-902eb694ac1a
+  ImporterName: CustomCodeNodeAssetImporter
+  PrimaryAsset: !<reference> ac27e4ef-51b6-45b8-8aff-902eb694ac1a
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000

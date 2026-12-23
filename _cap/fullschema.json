@@ -1,0 +1,752 @@
+{
+ "QueryRuntimeSceneTool": {
+  "description": "Query the live Lens Studio preview via GraphQL. Roots: sceneObjects(filter,limit,sortBy), sceneObject(uniqueId), sceneRoots, capabilities.\n\nQUERIES:\n- sceneObjects(filter: SceneObjectFilterInput, limit?, sortBy?: SortBy) -> SceneObjectsResult - Filter walk; >=1 filter field required. Use sceneRoots for unfiltered.\n    limit?: Max matches. Early-exit when sortBy: NONE; post-sort slice when NAME/DISTANCE.\n    sortBy?: DISTANCE requires filter.nearPoint.\n- sceneObject(uniqueId) -> SceneObjectMatch - Single object by uniqueId; null if missing.\n- sceneRoots -> [SceneObjectMatch] - Top-level scene objects.\n- capabilities -> Capabilities - Live introspection. Project `digest` for a one-shot JSON dump of everything.\n\nCHEAT SHEET (description may truncate — keep this short):\n* TIMING — current-state only. Sub-tick capture during YOUR action: PreviewInteractTool `recordSnapshots:`. Ambient motion: CaptureRuntimeView `frameCount`/`intervalMs`. (LLM latency = `interact-then-query` misses reaction windows.)\n* `summary` field = {name,uniqueId,enabled,parentName,parentUniqueId,childCount,componentTypes} as JSON.\n* `descendantsTree(maxDepth, enabledOnly)` = nested JSON tree of summaries (cap 5). enabledOnly:true prunes disabled subtrees.\n* Transform fields: `transform { worldPosition worldRotation worldScale localPosition localRotation localScale }`. Bounds fields: `bounds { center extents min max }`. Each leaf is JSON ({x,y,z} or {x,y,z,w}). NEVER `worldPosition { x y z }`, NEVER top-level `worldPosition` / `min`.\n* `components(filter:[\"Text\"]) { type properties }` — `properties` is JSON scalar. Field is `type` (not `typeName`).\n* Filter arg: `hasComponents` (plural array). Result: `matches`, `totalScanned`, `filterBreakdown`, `truncated`.\n* `{ capabilities { digest } }` = JSON dump of every capabilities field — use when unsure of names.\n* Enums (no quotes): EQUALS|CONTAINS|GT|LT|EXISTS, NONE|NAME|DISTANCE. DISTANCE needs filter.nearPoint.\n* Errors: extensions.code = UNKNOWN_COMPONENT|UNKNOWN_PROPERTY|NOT_FOUND|INVALID_FILTER|INVALID_PARAMS (extensions carries valid options).\n* `previewName:\"Preview 1\"` is a TOP-LEVEL tool arg, NOT inside the GraphQL.\nEXAMPLE: { sceneObjects(filter:{hasComponents:[\"Interactable\"],enabledOnly:true}) { matches { summary } totalScanned } }",
+  "inputSchema": {
+   "properties": {
+    "previewName": {
+     "description": "Which preview to use. Omit it for the hidden \"Headless Preview\": the user's panels are not reconfigured or refreshed (scene edits and the one-time AiPreviewAgent helper install still reload every preview). \"Headless Preview 2\", …: an extra hidden preview from PreviewPanelTool openPreview { headless: true }. An exact title from PreviewPanelTool listPreviews (e.g. \"Preview 2\"): that visible panel. Pass the same value to every tool in one check.",
+     "type": "string"
+    },
+    "query": {
+     "description": "The GraphQL query string. Top-level fields: sceneObjects(filter, limit, sortBy), sceneObject(uniqueId), sceneRoots, capabilities.",
+     "type": "string"
+    },
+    "timeoutMs": {
+     "description": "Bridge timeout in milliseconds. Default: 5000.",
+     "type": "number"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  }
+ },
+ "PreviewInteractTool": {
+  "description": "Simulates hand interactions in the Lens Studio preview using SIK (Spectacles Interaction Kit) interaction primitives. Target interactions with uniqueId (for interactable objects) or worldPosition (for coordinate-based interactions in free space). Actions: Pinch, Hover, Poke, Drag, Gesture, Release, Rotate, Batch (compose atomic actions into a single call). All responses include handState showing what each hand is holding. Requires AiPreviewAgent.lspkg. Use QueryRuntimeSceneTool to discover interactables — sceneObjects(filter: {hasComponents: [\"Interactable\"], enabledOnly: true}) { matches { summary } } — and to read world positions for coordinate-based interactions — sceneObject(uniqueId) { transform { worldPosition } } (worldPosition is a JSON {x,y,z} scalar, no subselection).",
+  "inputSchema": {
+   "$defs": {
+    "dragAction": {
+     "description": "Grab a target and move it to a world position.",
+     "properties": {
+      "action": {
+       "const": "Drag"
+      },
+      "durationMs": {
+       "type": "number"
+      },
+      "handType": {
+       "enum": [
+        "left",
+        "right"
+       ],
+       "type": "string"
+      },
+      "hold": {
+       "type": "boolean"
+      },
+      "name": {
+       "type": "string"
+      },
+      "parentName": {
+       "type": "string"
+      },
+      "releaseMidDrag": {
+       "type": "boolean"
+      },
+      "uniqueId": {
+       "type": "string"
+      },
+      "worldPosition": {
+       "$ref": "#/$defs/vec3"
+      }
+     },
+     "required": [
+      "action",
+      "worldPosition"
+     ],
+     "type": "object"
+    },
+    "gestureAction": {
+     "description": "Hold a hand gesture at an optional world position.",
+     "properties": {
+      "action": {
+       "const": "Gesture"
+      },
+      "durationMs": {
+       "type": "number"
+      },
+      "gesture": {
+       "enum": [
+        "pinch",
+        "fist",
+        "palm",
+        "backhand",
+        "relaxed",
+        "neutral"
+       ],
+       "type": "string"
+      },
+      "handType": {
+       "enum": [
+        "left",
+        "right"
+       ],
+       "type": "string"
+      },
+      "worldPosition": {
+       "$ref": "#/$defs/vec3"
+      }
+     },
+     "required": [
+      "action",
+      "handType",
+      "gesture"
+     ],
+     "type": "object"
+    },
+    "hoverAction": {
+     "description": "Position hand near a target without pinching.",
+     "properties": {
+      "action": {
+       "const": "Hover"
+      },
+      "durationMs": {
+       "type": "number"
+      },
+      "handType": {
+       "enum": [
+        "left",
+        "right"
+       ],
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "parentName": {
+       "type": "string"
+      },
+      "uniqueId": {
+       "type": "string"
+      },
+      "worldPosition": {
+       "$ref": "#/$defs/vec3"
+      }
+     },
+     "required": [
+      "action"
+     ],
+     "type": "object"
+    },
+    "pinchAction": {
+     "description": "Pinch at a target interactable or world position.",
+     "properties": {
+      "action": {
+       "const": "Pinch"
+      },
+      "durationMs": {
+       "type": "number"
+      },
+      "handType": {
+       "enum": [
+        "left",
+        "right"
+       ],
+       "type": "string"
+      },
+      "hold": {
+       "type": "boolean"
+      },
+      "name": {
+       "type": "string"
+      },
+      "parentName": {
+       "type": "string"
+      },
+      "uniqueId": {
+       "type": "string"
+      },
+      "worldPosition": {
+       "$ref": "#/$defs/vec3"
+      }
+     },
+     "required": [
+      "action"
+     ],
+     "type": "object"
+    },
+    "pokeAction": {
+     "description": "Poke a target with the index fingertip — extended finger pushes into the collider without pinching. SIK fires onTriggerStart in poke trigger mode (distinct from pinch). Use for interactables whose targetingMode includes Poke and that don't fire on pinch alone.",
+     "properties": {
+      "action": {
+       "const": "Poke"
+      },
+      "durationMs": {
+       "type": "number"
+      },
+      "handType": {
+       "enum": [
+        "left",
+        "right"
+       ],
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "parentName": {
+       "type": "string"
+      },
+      "uniqueId": {
+       "type": "string"
+      },
+      "worldPosition": {
+       "$ref": "#/$defs/vec3"
+      }
+     },
+     "required": [
+      "action"
+     ],
+     "type": "object"
+    },
+    "releaseAction": {
+     "description": "Release the pinch on the specified hand.",
+     "properties": {
+      "action": {
+       "const": "Release"
+      },
+      "handType": {
+       "enum": [
+        "left",
+        "right"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "action",
+      "handType"
+     ],
+     "type": "object"
+    },
+    "rotateAction": {
+     "description": "Rotate the held object by euler-angle deltas in degrees.",
+     "properties": {
+      "action": {
+       "const": "Rotate"
+      },
+      "durationMs": {
+       "type": "number"
+      },
+      "handType": {
+       "enum": [
+        "left",
+        "right"
+       ],
+       "type": "string"
+      },
+      "rotation": {
+       "$ref": "#/$defs/vec3"
+      }
+     },
+     "required": [
+      "action",
+      "handType",
+      "rotation"
+     ],
+     "type": "object"
+    },
+    "vec3": {
+     "description": "3D vector with x, y, z numeric components.",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "z": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "z"
+     ],
+     "type": "object"
+    },
+    "waitAction": {
+     "description": "Pause between batch steps. Only valid as a sub-action inside Batch. One required parameter: durationMs (number, ms, 0-10000).",
+     "properties": {
+      "action": {
+       "const": "Wait"
+      },
+      "durationMs": {
+       "maximum": 10000,
+       "minimum": 0,
+       "type": "number"
+      }
+     },
+     "required": [
+      "action",
+      "durationMs"
+     ],
+     "type": "object"
+    }
+   },
+   "properties": {
+    "action": {
+     "description": "The interaction to perform. Maps to SIK (Spectacles Interaction Kit) events. All responses include handState showing what each hand is holding. Target with uniqueId (interactable) or worldPosition (coordinates). Actions: 'Pinch' — pinch at target (fires onTriggerStart/onTriggerEnd; optional durationMs for long-press; hold:true keeps pinch engaged); 'Hover' — position hand near target without pinching (fires onHoverEnter/onHoverExit; optional durationMs); 'Poke' — extended-finger push into target collider without pinching (fires onTriggerStart/onTriggerEnd in poke trigger mode; for interactables whose targetingMode includes Poke); 'Drag' — grab and move to world position (fires onDragStart/onDragUpdate/onDragEnd; requires worldPosition destination; hold:true keeps pinch after arrival; releaseMidDrag:true releases mid-motion for throws); 'Gesture' — hold a hand gesture at optional world position (requires gesture enum value); 'Release' — release the pinch on a hand that is currently holding (requires handType); 'Rotate' — rotate held object by euler angle deltas (requires handType and rotation, optional durationMs); 'Batch' — execute a sequence of sub-actions in order, fail-fast. Required: actions array. Use for compositions like Pinch-hold → Drag → Release. On failure, the response includes failedAtIndex, failedStep (the failing input echoed), skippedSteps (the un-executed tail), and handState (what is dangling). Recovery: do not re-issue steps 0..failedAtIndex-1 — they already executed. Check handState; if a hand is holding, issue Release before retrying. Then issue a new Batch containing failedStep followed by skippedSteps.",
+     "enum": [
+      "Pinch",
+      "Hover",
+      "Poke",
+      "Drag",
+      "Gesture",
+      "Release",
+      "Rotate",
+      "Batch"
+     ],
+     "type": "string"
+    },
+    "actions": {
+     "description": "When action is 'Batch', the sequence of sub-actions to execute in order. Each item is a full atomic-action object. Sub-actions cannot be 'Batch' (no nesting). Fail-fast: execution stops at the first sub-action that errors. The response on failure includes failedAtIndex, failedStep (the failing input echoed), skippedSteps (the un-executed tail), and handState (what is dangling). Recovery: do not re-issue steps 0..failedAtIndex-1 — they already executed. Check handState; if a hand is holding, issue Release before retrying. Then issue a new Batch containing failedStep followed by skippedSteps.",
+     "items": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/pinchAction"
+       },
+       {
+        "$ref": "#/$defs/hoverAction"
+       },
+       {
+        "$ref": "#/$defs/pokeAction"
+       },
+       {
+        "$ref": "#/$defs/dragAction"
+       },
+       {
+        "$ref": "#/$defs/gestureAction"
+       },
+       {
+        "$ref": "#/$defs/releaseAction"
+       },
+       {
+        "$ref": "#/$defs/rotateAction"
+       },
+       {
+        "$ref": "#/$defs/waitAction"
+       }
+      ]
+     },
+     "type": "array"
+    },
+    "durationMs": {
+     "description": "Duration in milliseconds. For Pinch: how long to hold the pinch before releasing (ignored when hold:true). For Hover: how long to hover. For Drag: duration of the drag movement. For Rotate: duration of the rotation animation.",
+     "type": "number"
+    },
+    "gesture": {
+     "description": "Gesture type (Gesture action only).",
+     "enum": [
+      "pinch",
+      "fist",
+      "palm",
+      "backhand",
+      "relaxed",
+      "neutral"
+     ],
+     "type": "string"
+    },
+    "handType": {
+     "description": "Which hand to use. Defaults to right.",
+     "enum": [
+      "left",
+      "right"
+     ],
+     "type": "string"
+    },
+    "hold": {
+     "description": "If true, keep the pinch engaged after the action completes. The hand stays holding. Use Release to let go. Valid for Pinch and Drag.",
+     "type": "boolean"
+    },
+    "name": {
+     "description": "Name of the interactable scene object. Use together with parentName as an alternative to uniqueId for dynamically instantiated objects whose uniqueId may be unstable.",
+     "type": "string"
+    },
+    "parentName": {
+     "description": "Parent name for disambiguation when multiple interactables share the same name.",
+     "type": "string"
+    },
+    "previewName": {
+     "description": "Which preview to use. Omit it for the hidden \"Headless Preview\": the user's panels are not reconfigured or refreshed (scene edits and the one-time AiPreviewAgent helper install still reload every preview). \"Headless Preview 2\", …: an extra hidden preview from PreviewPanelTool openPreview { headless: true }. An exact title from PreviewPanelTool listPreviews (e.g. \"Preview 2\"): that visible panel. Pass the same value to every tool in one check.",
+     "type": "string"
+    },
+    "queryAfterInteraction": {
+     "description": "If true, automatically queries the interacted object's state (position, enabled, components) after the interaction completes and includes it in the response. Only works for actions that target a uniqueId. Defaults to false.",
+     "type": "boolean"
+    },
+    "releaseMidDrag": {
+     "description": "If true, release pinch at ~80% through the drag so the hand has velocity at release — simulates a throw. Only valid for Drag action. Mutually exclusive with hold.",
+     "type": "boolean"
+    },
+    "rotation": {
+     "description": "Euler angle deltas in degrees (Rotate action only).",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "z": {
+       "type": "number"
+      }
+     },
+     "type": "object"
+    },
+    "timeoutMs": {
+     "description": "Maximum ms to wait for the lens to respond. Defaults to 8000.",
+     "type": "number"
+    },
+    "uniqueId": {
+     "description": "Unique identifier of the interactable scene object. Obtain from QueryRuntimeSceneTool { sceneObjects(filter: {hasComponents: [\"Interactable\"]}) { matches { uniqueId } } } or { sceneRoots { uniqueId children(maxDepth: 3) { uniqueId } } }. Use for interactable-targeted interactions. Alternative: use worldPosition for coordinate-targeted interactions.",
+     "type": "string"
+    },
+    "worldPosition": {
+     "description": "World-space position {x, y, z}. For Pinch/Hover: target position (alternative to uniqueId for coordinate-based interactions). For Drag: destination position. For Gesture: hand position. Use QueryRuntimeSceneTool { sceneObject(uniqueId) { transform { worldPosition } } } to read object positions (worldPosition is a JSON {x,y,z} scalar, no subselection).",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "z": {
+       "type": "number"
+      }
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "type": "object"
+  }
+ },
+ "InjectPreviewGesture": {
+  "description": "Injects input into a Lens Studio Preview. Pass the exact previewName returned by PreviewPanelTool.listPreviews to target a non-primary pane. Do not estimate coordinates from screenshots because letterbox bars make that unreliable.",
+  "inputSchema": {
+   "properties": {
+    "delayMs": {
+     "description": "Delay in ms between successive events. 'gestures' array defaults to 100 between steps. 'text' defaults to 0 between characters.",
+     "type": "integer"
+    },
+    "gestures": {
+     "description": "Batch a sequence of input steps. Each item needs 'type'; 'state' is required for 'touch'. For 'key', 'state'='start' presses-and-holds and 'end' releases (omit for tap). When set, top-level fields are ignored.",
+     "items": {
+      "properties": {
+       "key": {
+        "type": "string"
+       },
+       "state": {
+        "enum": [
+         "start",
+         "move",
+         "end",
+         "cancel"
+        ],
+        "type": "string"
+       },
+       "text": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "tap",
+         "touch",
+         "key",
+         "text"
+        ],
+        "type": "string"
+       },
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "key": {
+     "description": "Key name when type='key'. Case-sensitive PascalCase suffix of Qt's Key_* enum. Lens-runtime KeyPressEvent supports: 'A'..'Z', '0'..'9', 'Space', 'Backspace', 'Left', 'Right', 'Up', 'Down', 'Shift', 'Control', 'Alt', 'Meta'. Other Qt keys (Return, Tab, Escape, F1..F12, PageUp, PageDown, Home, End) work for editor widgets but do NOT fire KeyPressEvent inside a lens.",
+     "type": "string"
+    },
+    "previewName": {
+     "description": "Which preview to use. Omit it for the hidden \"Headless Preview\": the user's panels are not reconfigured or refreshed (scene edits and the one-time AiPreviewAgent helper install still reload every preview). \"Headless Preview 2\", …: an extra hidden preview from PreviewPanelTool openPreview { headless: true }. An exact title from PreviewPanelTool listPreviews (e.g. \"Preview 2\"): that visible panel. Pass the same value to every tool in one check. Keys and text need a visible panel.",
+     "type": "string"
+    },
+    "state": {
+     "description": "Required for type='touch'. Use 'start' then one or more 'move' then 'end' to drag. 'cancel' aborts the touch. For type='key', optional: 'start' presses-and-holds the key, 'end' releases it (omit for press+release tap).",
+     "enum": [
+      "start",
+      "move",
+      "end",
+      "cancel"
+     ],
+     "type": "string"
+    },
+    "text": {
+     "description": "Text to type when type='text'. Lens-runtime KeyPressEvent only sees A-Z, 0-9, and space — other characters (lowercase, punctuation, non-ASCII) reach editor widgets like LineEdit but not lens scripts. Lens scripts receive uppercase Qt Key_* codes regardless of the typed case; the Shift modifier is set for uppercase letters.",
+     "type": "string"
+    },
+    "type": {
+     "description": "Input type. 'tap' = single tap at (x, y), self-contained. 'touch' = raw touch event, requires 'state'. 'text' = type a string. 'key' = press a single named key.",
+     "enum": [
+      "tap",
+      "touch",
+      "text",
+      "key"
+     ],
+     "type": "string"
+    },
+    "x": {
+     "description": "X in render-space [0..1] (0=left, 1=right). Defaults to 0.5.",
+     "type": "number"
+    },
+    "y": {
+     "description": "Y in render-space [0..1] (0=top, 1=bottom). Defaults to 0.5.",
+     "type": "number"
+    }
+   },
+   "type": "object"
+  }
+ },
+ "MovePreviewCamera": {
+  "description": "Controls the interactive camera in a Lens Studio Preview. Pass the exact previewName returned by PreviewPanelTool.listPreviews to target a non-primary pane. Coordinates match the Lens Studio Inspector. Use 'commands' to batch actions.",
+  "inputSchema": {
+   "properties": {
+    "action": {
+     "description": "'move' = WASD-style relative movement. 'rotate' = change yaw/pitch. 'getPose' = read position/rotation. 'setPosition' = teleport to a point (same as Inspector). 'lookAt' = aim camera at a point (same as Inspector coords). 'orbit' = orbit around a point, or use 'distance' to orbit around what you see. For all three, pass the point as 'target': {x, y, z} or as top-level 'x', 'y', 'z'. 'reset' = return to default camera.",
+     "enum": [
+      "move",
+      "rotate",
+      "getPose",
+      "setPosition",
+      "lookAt",
+      "orbit",
+      "reset"
+     ],
+     "type": "string"
+    },
+    "commands": {
+     "description": "Array of commands to execute in sequence in a single call. Returns the final camera pose after all commands. Use to batch operations like reset → orbit in one round-trip.",
+     "items": {
+      "properties": {
+       "action": {
+        "enum": [
+         "move",
+         "rotate",
+         "getPose",
+         "setPosition",
+         "lookAt",
+         "orbit",
+         "reset"
+        ],
+        "type": "string"
+       },
+       "direction": {
+        "enum": [
+         "forward",
+         "back",
+         "left",
+         "right",
+         "up",
+         "down"
+        ],
+        "type": "string"
+       },
+       "distance": {
+        "type": "number"
+       },
+       "pitch": {
+        "type": "number"
+       },
+       "target": {
+        "properties": {
+         "x": {
+          "type": "number"
+         },
+         "y": {
+          "type": "number"
+         },
+         "z": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "x",
+         "y",
+         "z"
+        ],
+        "type": "object"
+       },
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       },
+       "yaw": {
+        "type": "number"
+       },
+       "z": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "action"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "direction": {
+     "description": "Direction to move, relative to current facing. Only for 'move'.",
+     "enum": [
+      "forward",
+      "back",
+      "left",
+      "right",
+      "up",
+      "down"
+     ],
+     "type": "string"
+    },
+    "distance": {
+     "description": "For 'move': units to move (1-10 small, 10-50 large). For 'orbit' without target: distance from camera to orbit center along the look direction.",
+     "type": "number"
+    },
+    "pitch": {
+     "description": "Vertical rotation in degrees. Positive = up. Used by 'rotate' and 'orbit'.",
+     "type": "number"
+    },
+    "previewName": {
+     "description": "Which preview to use. Omit it for the hidden \"Headless Preview\": the user's panels are not reconfigured or refreshed (scene edits and the one-time AiPreviewAgent helper install still reload every preview). \"Headless Preview 2\", …: an extra hidden preview from PreviewPanelTool openPreview { headless: true }. An exact title from PreviewPanelTool listPreviews (e.g. \"Preview 2\"): that visible panel. Pass the same value to every tool in one check.",
+     "type": "string"
+    },
+    "target": {
+     "description": "Point for 'setPosition', 'lookAt' and 'orbit' center (same coordinates as Inspector). Alternative to top-level 'x', 'y', 'z'.",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "z": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "z"
+     ],
+     "type": "object"
+    },
+    "x": {
+     "description": "X coordinate (same as Inspector). For 'setPosition', 'lookAt' and 'orbit'. Alternative to 'target'.",
+     "type": "number"
+    },
+    "y": {
+     "description": "Y coordinate (same as Inspector). For 'setPosition', 'lookAt' and 'orbit'. Alternative to 'target'.",
+     "type": "number"
+    },
+    "yaw": {
+     "description": "Horizontal rotation in degrees. Positive = right/clockwise. Used by 'rotate' and 'orbit'.",
+     "type": "number"
+    },
+    "z": {
+     "description": "Z coordinate (same as Inspector). For 'setPosition', 'lookAt' and 'orbit'. Alternative to 'target'.",
+     "type": "number"
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "type": "object"
+  }
+ },
+ "ExecuteEditorCode": {
+  "description": "Compile and execute TypeScript code inside Lens Studio's editor. Scripts run as async function bodies with 'pluginSystem' and optional JSON-object 'args'; use 'args' for invocation data, not source substitution. Look up editor interfaces by interface class, never by string name: 'const model = pluginSystem.findInterface(Editor.Model.IModel);' then 'model.project.scene'. Do not guess Editor API names: grep the project's Support/editor.d.ts (not StudioLib.d.ts) for the exact class or member first, or load the editor-api skill if available. Supply either 'code' or 'path'. Returns execution status, return value, and console output. PREFER A TYPED TOOL when one fits: for scene/asset construction use scene-graphql / asset-graphql / Virtual-Scene. Reserve ExecuteEditorCode for genuine multi-step or atomic mutations and LensStudio:* module access. This runs EDITOR API code (editor-time, e.g. obj.localTransform.position, obj.getComponent('RenderMeshVisual')) — NOT the Lens runtime API used in project .ts files (obj.getTransform().getLocalPosition(), 'Component.RenderMeshVisual'); never mix the two surfaces.",
+  "inputSchema": {
+   "properties": {
+    "args": {
+     "description": "Optional JSON object exposed to the script as 'args'; omit it for '{}'. For example: {\"projectName\": \"SpaceMuseum\", \"includeAssets\": true}.",
+     "type": "object"
+    },
+    "code": {
+     "description": "TypeScript code to compile and execute. 'pluginSystem' is injected for findInterface() lookups. Use 'return <value>' to produce a result. Ignored when 'path' is provided.",
+     "type": "string"
+    },
+    "path": {
+     "description": "Absolute path to a file containing the TypeScript code to compile and execute. Takes precedence over 'code'. The file must contain an async function body (no top-level import/export statements) — same contract as 'code'.",
+     "type": "string"
+    },
+    "timeoutMs": {
+     "default": 30000,
+     "description": "Maximum time in milliseconds for compilation + execution before timing out.",
+     "type": "number"
+    }
+   },
+   "type": "object"
+  }
+ },
+ "CapturePanelScreenshotTool": {
+  "description": "Captures a dock panel (e.g. the Preview panel, Scene editor, Inspector). By default it returns the image inline so you can view it directly. Preview captures need the Lens compiling and the preview actively rendering; a paused, recompiling, or error-state preview cannot produce a frame. pluginId is required. Captures are downscaled to a small default size (longest side 768px); pass maxDimension for more detail. To save to disk instead, pass outputPath to choose the file, or saveToFile:true to write a temp file; either way the response is the saved file path.",
+  "inputSchema": {
+   "properties": {
+    "maxDimension": {
+     "description": "Maximum width or height of the screenshot, in pixels. The image is downscaled proportionally so its longest side does not exceed this value. Defaults to 768 to keep captures small; pass a larger value for more detail.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "outputPath": {
+     "description": "Absolute file path (ending in .png, .jpg, or .jpeg) to save the screenshot to. Providing it switches from the default inline return to saving a file and returning its path. Use saveToFile instead to save to a temp file without choosing a location.",
+     "type": "string"
+    },
+    "pluginId": {
+     "description": "The plugin ID of the panel to capture. Required. The IDs of some common panels are: Preview panel: Snap.Plugin.Gui.PreviewPanel, Scene editor panel: Snap.Plugin.Gui.SceneEditor, InspectorEditor panel: Snap.Plugin.Gui.InspectorPanel. If unsure, use the list-panels-tool to find the correct plugin ID first.",
+     "type": "string"
+    },
+    "previewName": {
+     "description": "Which preview to use. Omit it for the hidden \"Headless Preview\": the user's panels are not reconfigured or refreshed (scene edits and the one-time AiPreviewAgent helper install still reload every preview). \"Headless Preview 2\", …: an extra hidden preview from PreviewPanelTool openPreview { headless: true }. An exact title from PreviewPanelTool listPreviews (e.g. \"Preview 2\"): that visible panel. Pass the same value to every tool in one check.",
+     "type": "string"
+    },
+    "saveToFile": {
+     "default": false,
+     "description": "If true, write the capture to a temp file and return its path instead of returning the image inline (the default). Prefer outputPath when you want to control the file location.",
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  }
+ },
+ "RecompileTypeScriptTool": {
+  "description": "Triggers a forced TypeScript recompilation. Returns { status: 'succeeded' | 'failed', errors?: string[], logFile?: string }. On failure, the inline `errors` array contains compiler error messages — read those directly. IMPORTANT: `status: 'succeeded'` means the TypeScript compiler passed — it does NOT mean the Lens runs. A scene that compiles cleanly can still crash at runtime (`Cannot find asset:`, `Input X was not provided`, missing built-in references, reset loops). After a `succeeded` recompile, ALWAYS follow with `RunAndCollectLogsTool` to verify runtime. Skipping this step is the most common cause of agents reporting success on broken scenes.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "type": "object"
+  }
+ }
+}

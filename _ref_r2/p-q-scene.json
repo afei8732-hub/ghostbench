@@ -1,0 +1,1 @@
+{"query":"{ scene { root { children { id name } } } }"}

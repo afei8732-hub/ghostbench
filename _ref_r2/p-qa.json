@@ -1,0 +1,1 @@
+{"query":"{ meshes: allAssets(nameContains: \"Gb\", showPackedContent: true, limit: 30) { id name type path } mats: allAssets(typeFilter: \"Material\", limit: 30) { id name type path } }"}

@@ -1,0 +1,1 @@
+{"code":"const model = pluginSystem.findInterface(Editor.Model.IModel);\nmodel.project.save();\nreturn 'saved:' + String(model.project.scene.sceneObjects.length) + ' objs';"}

@@ -1,0 +1,1 @@
+{"query":"mutation {\n  setLocalTransform(id: \"00000000-0000-0065-0000-000000000064\",\n    position: {x: 94, y: 114, z: -152},\n    rotation: {x: -0.27060, y: 0.65328, z: 0.27060, w: 0.65328}) { id name }\n}"}

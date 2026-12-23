@@ -1,0 +1,191 @@
+[
+  {
+    "name": "Camera Object",
+    "id": "00000000-0000-0065-0000-000000000064",
+    "enabled": true,
+    "position": { "x": 0, "y": 120, "z": 0 },
+    "rotation": { "x": -45, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["Camera", "DeviceTracking"]
+  },
+  {
+    "name": "Steady",
+    "id": "9585bfa5-24cb-4a54-b9d2-33b8f111a31d",
+    "enabled": true,
+    "position": { "x": 0, "y": -63.650001525878906, "z": -106.05000305175781 },
+    "rotation": { "x": 45, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent", "ScriptComponent", "ScriptComponent", "ScriptComponent", "AudioComponent"]
+  },
+  {
+    "name": "StartPanel",
+    "id": "3943dd4d-537b-4dd6-84f0-2f9ea123e78a",
+    "enabled": false,
+    "position": { "x": 35, "y": 110, "z": -60 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": []
+  },
+  {
+    "name": "StopPanel",
+    "id": "699e9d77-08ff-443d-9a77-cb7a8f877ba7",
+    "enabled": false,
+    "position": { "x": -30, "y": 100, "z": -70 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": []
+  },
+  {
+    "name": "SummaryPanel",
+    "id": "09a65368-c48f-41ac-9c46-8873a0d0730a",
+    "enabled": false,
+    "position": { "x": 0, "y": 120, "z": -70 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": []
+  },
+  {
+    "name": "SummaryBody",
+    "id": "5b09e2e7-1c2f-4b01-b998-6a409e0747d1",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["Text"]
+  },
+  {
+    "name": "Lighting",
+    "id": "0005641c-028d-459a-0000-000000014b4d",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": []
+  },
+  {
+    "name": "Envmap",
+    "id": "00056e79-b066-62ca-0000-000000001406",
+    "enabled": true,
+    "position": { "x": 0, "y": 65, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["LightSource"]
+  },
+  {
+    "name": "Light",
+    "id": "0005641c-028d-4630-0000-000000014b56",
+    "enabled": true,
+    "position": { "x": 40, "y": 85, "z": 20 },
+    "rotation": { "x": 70, "y": 10, "z": 150 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["LightSource"]
+  },
+  {
+    "name": "AiPreviewAgent Handler",
+    "id": "145a61bd-8bed-446f-b5dd-6167224fac1c",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent", "ScriptComponent"]
+  },
+  {
+    "name": "InteractionKit",
+    "id": "d5fabbed-1c18-4dca-8feb-60404ada3713",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": []
+  },
+  {
+    "name": "[REQUIRED] Core",
+    "id": "a289b320-095b-44d0-ac64-e16a9701936c",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": []
+  },
+  {
+    "name": "Configuration",
+    "id": "e526e41e-745d-4295-bd54-9ac9a4bd97d8",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent", "ScriptComponent"]
+  },
+  {
+    "name": "LeftHandInteractor",
+    "id": "d9fece53-ccd2-4523-8cd6-08d3787fad4a",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent"]
+  },
+  {
+    "name": "RightHandInteractor",
+    "id": "7ae36d0d-0ce5-49cb-ab74-60fa9be5929e",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent"]
+  },
+  {
+    "name": "MouseInteractor",
+    "id": "fdce518d-5974-4c31-ae83-be33117a740c",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent"]
+  },
+  {
+    "name": "[OPTIONAL] Visuals",
+    "id": "cbc006d5-6f24-44a2-bd4b-ee34e6b8e413",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": []
+  },
+  {
+    "name": "HandVisuals",
+    "id": "e4656ccb-9f05-43ff-a73e-bb148daa3728",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": []
+  },
+  {
+    "name": "LeftHandVisual",
+    "id": "02321ab8-23ff-4fdb-9107-ed46aaccb171",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent"]
+  },
+  {
+    "name": "RightHandVisual",
+    "id": "d8117858-c464-4bc4-8193-372f0e780ec8",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent"]
+  },
+  {
+    "name": "InteractorCursors",
+    "id": "532fde95-e53c-4c49-93b5-03d42f6d0cad",
+    "enabled": true,
+    "position": { "x": 0, "y": 0, "z": 0 },
+    "rotation": { "x": 0, "y": 0, "z": 0 },
+    "scale": { "x": 1, "y": 1, "z": 1 },
+    "components": ["ScriptComponent"]
+  }
+]

@@ -1,0 +1,1 @@
+{"query":"{ pbr: asset(id: \"452f25f0-d9ee-4b5e-abcf-3c2a5a71b87e\") { name properties } unlit: asset(id: \"9520ecd1-79ac-41ef-ace5-534475e48607\") { name properties } }"}

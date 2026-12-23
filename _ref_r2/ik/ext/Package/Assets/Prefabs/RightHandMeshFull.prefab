@@ -1,0 +1,43 @@
+- !<ObjectPrefab/a94c1f68-3e07-4d2b-92e5-7c58b1a6d403>
+  PackagePath: ""
+  objects:
+    - !<own> 05243f1b-f8a9-4eee-b12a-418bd365fa45
+  LazyLoading: true
+  RetainAssets: true
+  PreviewEnvironment: !<reference> 00000000-0000-0000-0000-000000000000
+- !<SceneObject/05243f1b-f8a9-4eee-b12a-418bd365fa45>
+  PrefabRemaps:
+    - 05243f1b-f8a9-4eee-b12a-418bd365fa45: 05243f1b-f8a9-4eee-8206-920038045e20
+    - 8ac837c8-53c2-4114-915e-b0265e3e9901: 8ac837c8-53c2-4114-5f9a-226227345220
+  Name: RightHandMeshFull
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 8ac837c8-53c2-4114-915e-b0265e3e9901
+- !<RenderMeshVisual/8ac837c8-53c2-4114-915e-b0265e3e9901>
+  PrefabRemaps:
+    []
+  Name: component_0
+  Enabled: true
+  RenderOrder: 9999
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 5d5c762b-f0dd-4c06-b76f-bcb8f8fb525f
+  Mesh: !<reference> b65568f8-3141-4fc6-b034-96009f5bfd8f
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}

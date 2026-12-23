@@ -1,0 +1,13 @@
+{
+ "id": 1,
+ "jsonrpc": "2.0",
+ "result": {
+  "content": [
+   {
+    "text": "{\"count\":3,\"previews\":[{\"backend\":\"panel\",\"deviceName\":\"SPECS 27\",\"index\":0,\"inputType\":\"Interactive\",\"logTag\":\"Preview 1\",\"title\":\"Preview 1\"},{\"backend\":\"panel\",\"deviceName\":\"SPECS 27\",\"index\":1,\"inputType\":\"Preview is Paused\",\"logTag\":\"Preview 2\",\"title\":\"Preview 2\"},{\"backend\":\"headless\",\"deviceName\":\"SPECS 27\",\"inputType\":\"Interactive\",\"isDefault\":true,\"logTag\":\"LensPreview Headless Preview\",\"previewName\":\"Headless Preview\",\"state\":\"open\",\"title\":\"Headless Preview\"}]}",
+    "type": "text"
+   }
+  ],
+  "isError": false
+ }
+}
