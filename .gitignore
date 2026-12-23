@@ -1,0 +1,13 @@
+# Runner captures: MCP config holds a bearer token, plus large screenshots
+_cap/
+/devpost/_make_shots.py
+*.log
+
+_vid/
+_logs/
+_ref_r2/
+tools/
+agent/
+.agents/
+.claude/
+skills-lock.json

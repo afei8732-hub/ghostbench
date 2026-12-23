@@ -1,0 +1,80 @@
+- !<AssetImportMetadata/3c5b7e29-86b3-4f5b-a3f0-a05d21544729>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> b51f3c76-a1f4-4302-a3fd-da28be10178a
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> b51f3c76-a1f4-4302-a3fd-da28be10178a
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 063fab46-646d-40c1-a716-5734a3984e69
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/063fab46-646d-40c1-a716-5734a3984e69>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: e98c1cd5-5c3d-49d6-9c61-ec39334ed823
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    arrowMat: false
+    audioClick: false
+    audioOk: false
+    audioWrong: false
+    benchMat: false
+    boxMesh: false
+    chipMat: false
+    ghostMat: false
+    panelMat: false
+    partMat: false
+    sphereMesh: false
+    trayMat: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - boxMesh: !<reference.RenderMesh> 00000000-0000-0000-0000-000000000000
+      sphereMesh: !<reference.RenderMesh> 00000000-0000-0000-0000-000000000000
+      benchMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      partMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      trayMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      ghostMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      panelMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      chipMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      arrowMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      audioOk: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      audioWrong: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      audioClick: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Asset.RenderMesh boxMesh
+    - // @input Asset.RenderMesh sphereMesh
+    - // @input Asset.Material benchMat
+    - // @input Asset.Material partMat
+    - // @input Asset.Material trayMat
+    - // @input Asset.Material ghostMat
+    - // @input Asset.Material panelMat
+    - // @input Asset.Material chipMat
+    - // @input Asset.Material arrowMat
+    - // @input Asset.AudioTrackAsset audioOk
+    - // @input Asset.AudioTrackAsset audioWrong
+    - // @input Asset.AudioTrackAsset audioClick
