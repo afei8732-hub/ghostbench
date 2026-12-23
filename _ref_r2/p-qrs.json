@@ -1,1 +1,0 @@
-{"query":"{ sceneRoots { uniqueId name } }","timeoutMs":8000,"previewName":"Preview 1"}

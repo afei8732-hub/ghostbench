@@ -1,1 +1,0 @@
-{"query":"{ allAssets(nameContains: \"InteractionKit\", limit: 20) { id name assetType path } }"}

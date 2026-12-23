@@ -1,5 +1,0 @@
-{
- "previews": "{\"count\":2,\"previews\":[{\"backend\":\"panel\",\"deviceName\":\"SPECS 27\",\"index\":0,\"inputType\":\"Interactive\",\"logTag\":\"Preview 1\",\"title\":\"Preview 1\"},{\"backend\":\"headless\",\"deviceName\":\"SPECS 27\",\"inputType\":\"Interactive\",\"isDefault\":true,\"logTag\":\"LensPreview Headless Preview\",\"previewName\":\"Headless Preview\",\"state\":\"open\",\"title\":\"Headless Preview\"}]}",
- "cfg0": "{\"cameraView\":\"Front\",\"deviceName\":\"SPECS 27\",\"inputSourcePath\":\"C:/Program Files/Snap Inc/Lens Studio/InteractiveResources.bundle/Scenes/Sunlit Room\",\"inputType\":\"Interactive\",\"upscale\":1280}",
- "panels": "{\"panelIds\":[\"Snap.Plugin.Gui.SceneHierarchyEditor\",\"Snap.Plugin.Gui.AssetBrowser\",\"Snap.Plugin.Gui.SceneEditor\",\"Snap.Plugin.AssistantAI.Panel\",\"Snap.Plugin.Gui.LoggerPanel\",\"Snap.Plugin.Gui.InspectorPanel\",\"Snap.Plugin.Gui.PreviewPanel\"]}"
-}
