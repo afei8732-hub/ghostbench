@@ -1,6 +1,6 @@
 # Devpost submission — GhostBench (Learn AR with SPECS, Round 3)
 
-> **Status 2026-12-23 23:2x CST — copy drafted, links pending.**
+> **Status 2026-12-24 05:0x CST — repo + video published, copy ready to paste.**
 >
 > Challenge: Learn AR with SPECS **Round 3** (Devpost challenge id **32423**).
 > Deadline: **2027-01-25 17:00 EST** = **2027-01-26 06:00 CST**.
@@ -79,8 +79,8 @@ training use.
 
 ## Try it out
 
-- Lens Studio project: see the repo (`GhostBench/` + `devpost/`)
-- Video: https://youtu.be/__PENDING__
+- GitHub repo (public): https://github.com/afei8732-hub/ghostbench
+- YouTube video (< 2:00, public): https://www.youtube.com/watch?v=YurHYXHmahg
 
 ## Honesty notes (also in the video)
 
@@ -96,8 +96,8 @@ training use.
 | Tagline | above (115 chars) | ✅ |
 | Thumbnail 1200×800 | `devpost/screenshots/ghostbench-thumb-1200x800.png` | ✅ |
 | Gallery ≥ 3 | 4 PNGs in `devpost/screenshots/` | ✅ |
-| YouTube video (< 2:00) | __PENDING__ | ⬜ |
-| GitHub repo (public) | __PENDING__ | ⬜ |
+| YouTube video (< 2:00) | https://www.youtube.com/watch?v=YurHYXHmahg (36.4s) | ✅ |
+| GitHub repo (public) | https://github.com/afei8732-hub/ghostbench | ✅ |
 | Built with | 5 tags above | ✅ |
 | Story (Inspiration…What's next) | above | ✅ |
 | Additional info | this section | ✅ |
