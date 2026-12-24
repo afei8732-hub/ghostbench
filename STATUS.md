@@ -1,56 +1,38 @@
 # STATUS — Learn AR with SPECS Round 3
 
-- 状态: RUNNING（第 2 轮，2026-12-23 23:05 CST）
+- 状态: **DONE（已提交）** — 2026-12-24 11:2x CST
 - 目标: 全新 Lens（不复用 Steady 代码/场景）→ 公开 YouTube <2:00 → 公开 GitHub → Devpost challenge 32423 提交
-- 截止: 2027-01-25 17:00 EST = 2027-01-26 06:00 CST
+- 截止: 2027-01-25 17:00 EST = 2027-01-26 06:00 CST（剩余约 33 天，已提前完成）
 - 选题: **GhostBench** — 工作台装配指引（青色幽灵轮廓 + 步骤卡片 + 免手操作）
+- 提交结果: **Devpost SUBMITTED 5/5 steps done**，submission id `1363750`，slug `1363750-ghostbench`
+
+## 交付物（均已公开）
+- **Devpost 项目页**: https://devpost.com/software/ghostbench （ego 浏览器实开验证，标题 GhostBench | Devpost，正文渲染完整）
+- **YouTube 公开视频**: https://www.youtube.com/watch?v=YurHYXHmahg （36.43s，1920×1080，<2:00；oembed HTTP 200）
+- **GitHub 公开仓库**: https://github.com/afei8732-hub/ghostbench （HTTP 200，API `private:false`）
+  - 最新 commit `35f2431 Submission copy`；工作区干净
 
 ## 环境（已核实）
-- win 通道: `ssh -p 12223 Administrator@127.0.0.1`；包装脚本 `tools/winrun.sh <local.ps1> [timeout]`。
-- win: Windows 10.0.26300；Lens Studio 5.25.0 正在运行；MCP 隧道 `127.0.0.1:50040` LISTEN（42 个 MCP 工具）。
-- win: node v22.23.4、npm 10.9.9、git 2.56、python、ffmpeg 均在。
-- 工程: win `C:\Users\Administrator\Documents\GhostBench`；本地 `GhostBench/`（脚本 MD5 `71bd78c3…` 与 win 一致）。
-- 红线: 不碰 `Documents/Steady`。
+- win 通道: `ssh -p 12223 Administrator@127.0.0.1`
+- win: Windows 10.0.26300；Lens Studio 5.25.0；MCP 隧道 `127.0.0.1:50040`（42 工具）
+- 工程: win `C:\Users\Administrator\Documents\GhostBench`；本地 `GhostBench/`（与 win MD5 一致）
+- 红线: 未碰 `Documents/Steady`
 
-## 已完成
-- [x] 读 brief / RULES / Round2 文档（finish、submit、SUBMISSION、BUILD_PROMPT、AGENTS、design-brief）
-- [x] 打通 win 通道、核实工具链、起 Lens Studio MCP(50040)
-- [x] 选题 GhostBench + `devpost/design-brief.md` 定稿（status: final）
-- [x] CLAD 构建 `GhostBenchMain.ts`(26217B) + preview 验证
-  - 预览日志: `GB awake parts=5 ghosts=5` / `GB onStart wired` / `GB scr card/ghostA/partA…` 坐标输出正常
-  - 场景世界坐标已抓取（BenchTop/Tray/Part_A–E/Ghost_A–E/StepCard）
-- [x] 录制素材: `_cap/rec/gb_rec1.mp4`(10s)、`_cap/win/t_desk.mp4`/`t_hwnd.mp4`(各 6s)
-- [x] Git: 1 commit `0a7168d`；`.gitignore` 确认（忽略 `.mcp.json`/Cache，Envmap Cache 保留）
-- [x] 错误扫描: `_cap/logs_now.json` 无 TS 编译异常/运行时报错
+## Devpost 五步全部完成
+1. [x] Project overview: 项目名 GhostBench + tagline + 缩略图
+2. [x] Project details: description(3287字) + tags 5 个 + repo url + video url + 图库 4 张（gb_overview/drag/snap/done）
+3. [x] Additional info: Submitter Type=Individual, Country=Hong Kong, 三项资格声明勾选, repo URL, 能力/信心/最挫折步骤/AI 成本/CLAD 作用/构建方式/Round2 经历/匿名反馈等 21 字段
+4. [x] Submit: 勾 `participants_manage_finalization_accepts_terms` → 点 "Submit project" → 跳转 `/software/ghostbench`，badge SUBMITTED
+5. [x] 验证: ego 浏览器打开项目页与 overview 页，均见 "GhostBench SUBMITTED 5/5 steps done"
 
-## 进行中
-- [ ] **完整演示交互**: Part A/B/C 拖拽已落位（`PART_AFTER` = ghost 坐标），**Part D/E 未落位**；且预览在 MCP 调用间会重启（`GB awake` 反复出现），拖拽状态被重置 → 需固定 previewName 到 Preview 1 面板或改用 `InjectPreviewGesture` 触摸序列
-- [ ] `_cap/pi_schema.txt` 解析需修正（输出起始非 JSON）
-- [ ] 录完整演示（连续会话内完成 A→E 吸附，出 `GB snap A..E` + `ALL DONE`）
+## 关键坑（已解决）
+- Cloudflare 间歇拦截（`请稍候…`）：goto 后轮询直到目标元素存在，最多 12–16 次
+- 图库上传：`form#new_software_photo input[type=file]` + 点 "Create Software photo" 会把页面 POST 到 `/software_photos` 返回 JSON 空白页 → 每次传完需重新 goto edit 页；且此前填的 description/tags 会丢失，必须传完图库后**重填**再 Save & continue
+- select2 标签：点 `#s2id_autogen1` 输入 + Enter 生成 pill，写 `#software_tag_list`
+- Devpost `page.$` 在 ego 运行器中不可用（用 `page.evaluate` 代替）
 
-## 下一步
-1. 修 `_cap/pi_schema.txt` 解析；选定固定预览（Preview 1 / panel）完成 A→E 吸附验证
-2. 录干净 preview 画面（hwnd 模式），导出成片素材
-3. `/root/income/_learnar/vid/build.sh` 管线：标题卡 + 录屏裁剪 + 字幕 + 英文 TTS + 无版权音乐，≤ 2:00，1920×1080
-4. YouTube 公开上传（`/root/income/shortvideo/publish/youtube.py` + `ego.py`，频道 Feidan）
-5. 公开 GitHub 仓库（推前 `git grep` 密钥/token 为空）
-6. Devpost 32423 表单提交（`la-submit` 系列需改 challenge id / 新项目 slug；Turnstile 复选框自行点）
-7. 同步 review / PROGRESS.md
-
-## Devpost 素材清单（Round 3）
-| 项 | 状态 |
-|---|---|
-| 名称 GhostBench | ✅ 定 |
-| Tagline ≤120 | ⬜ 待写 |
-| 缩略图 1200×800 | ⬜ 待生成（候选 `_cap/gb_state.png` 1590×1590） |
-| 图库 ≥3 张 | ⬜ 待裁剪（候选 `card_zoom*.png`/`bench_done.png`/`gb_drag1.png`） |
-| YouTube 链接(<2:00) | ⬜ 待成片上传 |
-| GitHub 仓库链接 | ⬜ 待建公开仓库 |
-| Built with 标签 | ⬜ 待定（lens-studio/typescript/snap-specs/augmented-reality） |
-| Story（Inspiration…What's next） | ⬜ 待写 |
-| Additional info | ⬜ 待写 |
-
-## 决策
-- GhostBench 独立工程，仅复用 Round2 方法（ffmpeg 管线、YouTube/Devpost 流程），代码不进 Lens。
-- 交互路径改用 panel 预览 + 显式 `previewName`（或 `InjectPreviewGesture` touch 序列），避免 Headless Preview 重启丢状态。
-- 暂停录制，先补齐 Devpost 素材清单再继续。
+## 素材与脚本位置
+- 成片: `_vid/out/ghostbench_demo.mp4`；配音 `_vid/vo/s1..s7.mp3`；截图 `_vid/shots/*`
+- 提交文案: `devpost/SUBMISSION.md`
+- 设计文档: `devpost/design-brief.md`（status: final）
+- ego 脚本: `/root/income/.ego/gb-*.mjs`（detfill/det4/save/aiopts/aifill2/finprobe/submit2/verify）
